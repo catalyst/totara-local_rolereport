@@ -13,6 +13,7 @@ $string['roleshortname'] = 'Role Shortname';
 $string['roleassignmenttimemodified'] = 'Role Assignment Last Modified';
 $string['roleassignmentinstance'] = 'Role Assignment Instance';
 $string['rolearchetype'] = 'Role Archetype';
+$string['select'] = 'Select';
 $string['type_roleassignment'] = 'Role assignment';
 $string['type_role'] = 'Role';
 $string['type_context'] = 'Context';
