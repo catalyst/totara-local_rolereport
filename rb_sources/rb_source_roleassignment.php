@@ -26,6 +26,8 @@
 defined('MOODLE_INTERNAL') || die();
 use core\entity\user;
 class rb_source_roleassignment extends rb_base_source {
+    use \core_course\rb\source\report_trait;
+
     protected $roleselectchoices = null;
     protected $archetypeselectchoices = null;
     protected $levelselectoptions = null;
@@ -99,6 +101,22 @@ class rb_source_roleassignment extends rb_base_source {
                 '{context}',
                 'base.contextid = context.id',
                 REPORT_BUILDER_RELATION_MANY_TO_MANY
+            ),
+            new rb_join(
+                'course',
+                'LEFT',
+                '{course}',
+                "(course.id = context.instanceid AND context.contextlevel = ". CONTEXT_COURSE . ")",
+                REPORT_BUILDER_RELATION_MANY_TO_ONE,
+                'context'
+            ),
+            new rb_join(
+                'course_category',
+                'Left',
+                '{course_categories}',
+                "(course_category.id = context.instanceid AND context.contextlevel = ". CONTEXT_COURSECAT . ") OR course.category = course_category.id",
+                REPORT_BUILDER_RELATION_MANY_TO_ONE,
+                ['context', 'course']
             ),
         );
 
@@ -236,10 +254,30 @@ class rb_source_roleassignment extends rb_base_source {
                     'joins' => 'context'
                 ]
             ),
-
+            $columnoptions[] = new \rb_column_option(
+                'course',
+                'shortname',
+                get_string('courseshortname', 'totara_reportbuilder'),
+                "course.shortname",
+                array('joins' => 'course',
+                    'dbdatatype' => 'char',
+                    'outputformat' => 'text',
+                    'displayfunc' => 'format_string')
+            ),
+            new rb_column_option(
+                'roleassignment',
+                'checkbox',
+                get_string('select', 'rb_source_roleassignment'),
+                'base.id',
+                [
+                    'displayfunc' => 'role_unassign_checkbox',
+                    'noexport' => true,
+                    'nosort' => true]
+            ),
         );
         // Include some standard columns.
         $this->add_core_user_columns($columnoptions);
+        $this->add_core_course_category_columns($columnoptions);
 
         return $columnoptions;
     }
@@ -285,7 +323,7 @@ class rb_source_roleassignment extends rb_base_source {
 
         // Include some standard filters.
         $this->add_core_user_filters($filteroptions);
-
+        $this->add_core_course_category_filters($filteroptions);
         return $filteroptions;
     }
 
