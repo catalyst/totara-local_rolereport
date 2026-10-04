@@ -419,9 +419,9 @@ class rb_source_roleassignment extends rb_base_source {
      * Inject column_test data into database.
      *
      * @codeCoverageIgnore
-     * @param totara_reportbuilder_column_testcase $testcase
+     * @param totara_reportbuilder_column_test $testcase
      */
-    public function phpunit_column_test_add_data(totara_reportbuilder_column_testcase $testcase) {
+    public function phpunit_column_test_add_data(totara_reportbuilder_column_test $testcase) {
         if (!PHPUNIT_TEST) {
             throw new coding_exception('phpunit_column_test_add_data() cannot be used outside of unit tests');
         }
